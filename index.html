@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7990CA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>捕夢網 DreamCatcher</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg-main: #F6F7F9;
+      --bg-sub: #ECEFF5;
+      --bg-card: #FFFFFF;
+      --cream: #FAF7F2;
+      --periwinkle: #B5C3DF;
+      --slate-blue: #939EB6;
+      --royal-periwinkle: #7990CA;
+      --warm-amber: #FBDAA0;
+      --ink-main: #2D3748;
+      --ink-dark: #1E293B;
+      --ink-muted: #5A667E;
+      --accent: #7990CA;
+      --accent-dark: #5C74B3;
+      --border: #D9E0EC;
+      --danger: #B84A2E;
+      --coral: #E07A5F;
+      --sage: #6B9080;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      background: var(--bg-main);
+      color: var(--ink-main);
+      padding-bottom: 74px;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; color: var(--ink-main); }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 7px;
+      padding: 6px 11px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--royal-periwinkle); color: #FFF; border-color: var(--royal-periwinkle); font-weight: 600; }
+    button.accent { background: var(--warm-amber); color: var(--ink-dark); border-color: #EBC37C; font-weight: 600; }
+    button.slate { background: var(--slate-blue); color: #FFF; border-color: var(--slate-blue); font-weight: 600; }
+    button.danger { color: var(--danger); border-color: #E8C5BC; background: #FFF8F6; }
+    button.sm { padding: 4px 8px; font-size: 12px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      background: #FFF;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--royal-periwinkle); box-shadow: 0 0 0 2px rgba(121, 144, 202, 0.18); }
+
+    /* Top Header */
+    header.app-header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, #7990CA 0%, #939EB6 100%);
+      color: #FFF;
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 8px rgba(45, 55, 72, 0.1);
+    }
+    .brand { font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15px; }
+    .brand-icon { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--warm-amber); display: inline-flex; align-items: center; justify-content: center; }
+    .brand-icon::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--warm-amber); }
+    .header-controls { display: flex; align-items: center; gap: 6px; }
+    .folder-select {
+      width: auto; max-width: 155px; padding: 5px 8px;
+      background: rgba(255,255,255,0.2); color: #FFF; border: 1px solid rgba(255,255,255,0.38);
+      font-weight: 500;
+    }
+    .folder-select option { color: var(--ink-dark); background: #FFF; }
+    .header-btn { background: rgba(255,255,255,0.2); color: #FFF; border: 1px solid rgba(255,255,255,0.38); padding: 5px 9px; font-size: 13px; }
+
+    /* Layout & Cards */
+    main.container { max-width: 860px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .section-title { font-weight: 700; font-size: 15px; color: var(--ink-dark); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--ink-muted); font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--bg-sub); color: var(--ink-dark); border: 1px solid var(--periwinkle); }
+    .badge.amber { background: var(--warm-amber); color: var(--ink-dark); border-color: #EBC37C; font-weight: 500; }
+    .progress-bar { height: 7px; background: var(--bg-sub); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--royal-periwinkle); transition: width 0.25s; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); height: 60px;
+    }
+    nav.bottom-nav button {
+      border: none; border-radius: 0; background: transparent; color: var(--slate-blue);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; padding: 4px;
+    }
+    nav.bottom-nav button.active { color: var(--royal-periwinkle); font-weight: 700; background: var(--bg-main); }
+    .nav-icon-wrap { width: 34px; height: 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+    nav.bottom-nav button.active .nav-icon-wrap { background: rgba(181, 195, 223, 0.35); color: var(--ink-dark); }
+
+    /* Pills & Segmented */
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill { white-space: nowrap; border-radius: 999px; padding: 4px 12px; font-size: 13px; background: var(--bg-card); border-color: var(--periwinkle); }
+    .pill.active { background: var(--royal-periwinkle); color: #FFF; border-color: var(--royal-periwinkle); font-weight: 600; }
+    .seg-group { display: inline-flex; border: 1px solid var(--periwinkle); border-radius: 8px; overflow: hidden; background: var(--bg-card); }
+    .seg-group button { border: none; border-radius: 0; padding: 5px 10px; font-size: 13px; }
+    .seg-group button.active { background: var(--royal-periwinkle); color: #FFF; font-weight: 600; }
+
+    /* Search Row */
+    .search-row { position: relative; margin-bottom: 10px; width: 100%; }
+
+    /* Codex */
+    .codex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .codex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .codex-grid-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .codex-grid-item:hover { border-color: var(--royal-periwinkle); }
+    .detail-banner { border-radius: 10px 10px 0 0; color: #FFF; padding: 14px 14px 0; margin-bottom: 0; }
+    .detail-banner button { background: rgba(255,255,255,0.2); color: #FFF; border-color: rgba(255,255,255,0.38); }
+    .detail-tabs { display: flex; gap: 2px; overflow-x: auto; margin-top: 12px; border-bottom: 1px solid rgba(255,255,255,0.25); }
+    .detail-tabs button {
+      background: transparent; border: none; border-radius: 6px 6px 0 0; color: rgba(255,255,255,0.88);
+      padding: 8px 12px; white-space: nowrap; font-weight: 500;
+    }
+    .detail-tabs button.active { background: var(--bg-card); color: var(--ink-dark); font-weight: 700; }
+    .detail-body { background: var(--bg-card); border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; padding: 12px 14px; }
+    .field-row { padding: 10px 0; border-bottom: 1px solid var(--bg-sub); }
+    .field-row:last-child { border-bottom: none; }
+    .field-label { font-weight: 600; color: var(--ink-dark); font-size: 13px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .preset-drawer { background: var(--bg-sub); border: 1px solid var(--periwinkle); border-radius: 8px; padding: 10px; margin: 10px 0; }
+    .wiki-link { color: var(--accent-dark); font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .list-tab-summary { margin-top: 8px; padding: 7px 10px; background: var(--bg-main); border-left: 3px solid var(--periwinkle); border-radius: 4px; font-size: 13px; }
+    .list-tab-line { margin-top: 3px; line-height: 1.45; }
+
+    /* Timeline Sync & List */
+    .era-bar {
+      background: var(--bg-sub); border: 1px solid var(--periwinkle); border-radius: 8px;
+      padding: 9px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .anchor-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .sync-row-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .sync-card {
+      flex: 1 0 185px; min-width: 175px; max-width: 280px;
+      background: var(--bg-card); border: 1px solid var(--border); border-left-width: 4px;
+      border-radius: 8px; padding: 10px; word-break: break-word;
+    }
+    .sync-dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .sync-dual-grid .sync-card { min-width: 0; max-width: none; }
+
+    /* Library */
+    .vol-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .vol-summary-box { background: var(--cream); border: 1px solid #EAE2D3; border-radius: 6px; padding: 8px 10px; margin: 8px 0; color: var(--ink-main); font-size: 13px; }
+    .chap-row { padding: 10px 0; border-top: 1px dashed var(--border); }
+    .write-toolbar { display: flex; gap: 5px; overflow-x: auto; padding: 6px; background: var(--royal-periwinkle); border-radius: 8px; margin-bottom: 8px; }
+    .write-toolbar button { background: rgba(255,255,255,0.2); color: #FFF; border-color: rgba(255,255,255,0.35); padding: 4px 9px; font-size: 13px; }
+    .read-paper { background: var(--cream); padding: 18px 16px; line-height: 2; font-size: 16px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 41, 59, 0.45); z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box { background: var(--bg-card); border-radius: 12px; max-width: 560px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 16px; border: 1px solid var(--periwinkle); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-icon"></span>捕夢網</div>
+    <div class="header-controls">
+      <select id="folderFilter" class="folder-select" aria-label="作品資料夾切換"></select>
+      <button class="header-btn" onclick="openFolderModal()">資料夾</button>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-tab="codex"><span class="nav-icon-wrap">▤</span><span>設定集</span></button>
+    <button data-tab="timeline"><span class="nav-icon-wrap">◷</span><span>時間流</span></button>
+    <button data-tab="home" class="active"><span class="nav-icon-wrap">⌂</span><span>首頁</span></button>
+    <button data-tab="library"><span class="nav-icon-wrap">✎</span><span>作品櫃</span></button>
+    <button data-tab="backup"><span class="nav-icon-wrap">⇩</span><span>資料備份</span></button>
+  </nav>
+
+  <div id="modalRoot"></div>
+
+  <script>
+    const STORAGE_KEY = 'dreamcatcher_pwa_final_v2';
+
+    const CATEGORY_CONFIG = {
+      '角色設定': {
+        color: '#E07A5F',
+        tabs: [
+          { id: 'base', label: '基礎設定', presets: ['外貌', '別稱/暱稱', '種族', '性別/年齡', '身高/體型', '慣用手', '聲線特徵'] },
+          { id: 'ability', label: '能力設定', presets: ['核心能力', '體力', '精神力', '學歷', '經濟能力', '武器/術式', '弱點/代價'] },
+          { id: 'inner', label: '內在屬性', presets: ['口味偏好', '興趣偏好', '印象代表', '性格關鍵字', '價值觀/信念', '恐懼/禁忌', '口頭禪'] },
+          { id: 'bg', label: '背景與經歷', presets: ['人物小傳', '出身背景', '關鍵轉折', '伏筆備忘'] },
+          { id: 'rel', label: '人際關聯', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      },
+      '世界觀': {
+        color: '#2F3E46',
+        tabs: [
+          { id: 'core', label: '核心設定', presets: ['一句話核心概念', '時代背景/紀元', '適用範圍', '社會普遍認知', '歷史演變脈絡'] },
+          { id: 'rules', label: '法則與代價', presets: ['運作機制/原理', '發動條件/媒介', '使用代價/反噬', '絕對禁忌/上限', '資源消耗'] },
+          { id: 'conflict', label: '例外與衝突', presets: ['規則失效條件', '變異/例外現象', '與其他法則衝突點', '已知漏洞/伏筆'] },
+          { id: 'rel', label: '關聯詞條', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      },
+      '地點': {
+        color: '#6B9080',
+        tabs: [
+          { id: 'geo', label: '空間與地理', presets: ['地點類型', '所屬區域/上層空間', '相鄰/可通往地點', '方位與交通', '重要地標'] },
+          { id: 'env', label: '環境與變化', presets: ['氣候與治安', '資源/居民現況', '劇情狀態演變', '潛在風險/禁制'] },
+          { id: 'rel', label: '關聯詞條', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      },
+      '組織勢力': {
+        color: '#C88A2E',
+        tabs: [
+          { id: 'base', label: '核心宗旨與架構', presets: ['領袖人物', '宗旨與立場', '據點分布', '代表徽記', '組織階級'] },
+          { id: 'power', label: '資源與勢力範圍', presets: ['核心戰力', '經濟/特殊資源', '規章制度', '對外影響力'] },
+          { id: 'rel', label: '關聯詞條', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      },
+      '關鍵道具': {
+        color: '#7990CA',
+        tabs: [
+          { id: 'base', label: '外觀與來源', presets: ['品階/類型', '外觀描述', '材質工藝', '現任持有者', '來歷傳說'] },
+          { id: 'effect', label: '能力與使用代價', presets: ['核心效用', '發動條件', '使用代價/限制', '外觀/階段變化'] },
+          { id: 'rel', label: '關聯詞條', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      },
+      '其他': {
+        color: '#939EB6',
+        tabs: [
+          { id: 'note', label: '說明', noPresets: true },
+          { id: 'rel', label: '關聯詞條', isRel: true },
+          { id: 'footprint', label: '足跡', isFootprint: true }
+        ]
+      }
+    };
+
+    const defaultState = {
+      activeTab: 'home',
+      selectedFolder: '全部作品資料夾',
+      folders: ['奇幻長篇', '短篇靈感集'],
+      ideaTags: ['伏筆', '台詞', '場景', '人物靈感', '世界觀', '其他'],
+      ideas: [
+        { id: 'i1', tag: '伏筆', text: '星盤缺角其實是被沈星回親手折下，用來鎮壓舊港燈塔的潮汐裂隙。', updatedAt: '2026-12-02 21:10' },
+        { id: 'i2', tag: '場景', text: '霧港子夜漲潮時，石板路會浮現淡藍色的星砂微光，踩過會留下短暫殘影。', updatedAt: '2026-12-02 22:05' }
+      ],
+      books: [
+        {
+          id: 'b1', folder: '奇幻長篇', title: '霧海星圖',
+          description: '在星砂潮汐與殘缺星盤交織的群島之間，巡海測繪師與守燈人追尋三年前封鎖令真相的航行紀錄。',
+          targetWords: 120000,
+          volumes: [
+            {
+              id: 'v1', title: '第一卷・潮汐之眼',
+              summary: '沈星回奉命前往霧港觀星台，追查失控的星砂潮汐與殘缺星盤之謎。',
+              collapsed: false,
+              chapters: [
+                { id: 'c1', title: '第一章 霧港來信', status: '已完成', targetWords: 2000, outline: '收到白鴉學社密函，搭夜航船抵達沉星港灣。', content: '海霧在子夜前漫過石堤。[[沈星回]]站在船首，左眼微不可察地亮起淡金微光，望向遠處矗立在懸崖上的[[沉星港灣]]。', updatedAt: '2026/12/02 20:45', snapshots: [] },
+                { id: 'c2', title: '第二章 觀星台下的舊約', status: '草稿', targetWords: 2500, outline: '在觀星台與陸沉舟重逢，檢視殘缺星盤的共鳴反應。', content: '[[陸沉舟]]將[[殘缺星盤]]推過長桌，金屬邊緣在油燈下泛著冷光。根據[[星砂共鳴律]]，這枚星盤早已超過承受上限。', updatedAt: '2026/12/02 22:38', snapshots: [] }
+              ]
+            }
+          ]
+        }
+      ],
+      lastEdited: { bookId: 'b1', volumeId: 'v1', chapterId: 'c2' },
+      openBookId: null,
+      openVolId: null,
+      openChapId: null,
+      chapterMode: 'read',
+      chapStatusFilter: '全部',
+      codexViewMode: 'grid',
+      codexCategoryFilter: '全部',
+      codexSearch: '',
+      selectedEntryId: null,
+      detailTab: '',
+      detailEditMode: false,
+      presetDrawerOpen: false,
+      radarMaxLevel: 10,
+      entries: [
+        {
+          id: 'e1', folder: '奇幻長篇', category: '角色設定', name: '沈星回', subtitle: '白塔觀星院巡海測繪師',
+          summary: '左眼能看見殘留於古物上的星軌記憶，冷靜內斂、重諾守信。',
+          fields: {
+            base: [
+              { id: 'f1', label: '外貌', value: '銀灰短髮、左眼淡金異瞳，常穿深色防風測繪大衣。' },
+              { id: 'f2', label: '別稱/暱稱', value: '白塔的折光者' }
+            ],
+            ability: [
+              { id: 'f3', label: '核心能力', value: '星軌回溯：觸碰古物或星砂結晶時讀取過去七日內的殘留影像。' },
+              { id: 'f4', label: '弱點/代價', value: '過度回溯會導致左眼暫時失明與劇烈偏頭痛。' }
+            ],
+            inner: [
+              { id: 'f5', label: '口味偏好', value: '偏好微苦的烘培麥茶，不吃過甜的蜜餞。' },
+              { id: 'f6', label: '興趣偏好', value: '修復老舊航海鐘、在雨夜繪製無名島嶼草圖。' },
+              { id: 'f7', label: '印象代表', value: '冷銀色、海霧、夜航燈塔' }
+            ],
+            bg: [
+              { id: 'f8', label: '人物小傳', value: '自幼在白塔觀星院長大，三年前因霧港事故離開內陸，獨自巡行外海。' }
+            ]
+          },
+          radar: [
+            { label: '體力', raw: '7' }, { label: '精神力', raw: '9' }, { label: '戰鬥/實務', raw: '8' },
+            { label: '智力/謀略', raw: '9' }, { label: '經濟/資源', raw: '6' }
+          ],
+          relations: [{ targetId: 'e2', label: '舊識兼契約搭檔' }]
+        },
+        {
+          id: 'e2', folder: '奇幻長篇', category: '角色設定', name: '陸沉舟', subtitle: '霧港燈塔守夜人',
+          summary: '掌管外海潮汐信號的寡言守燈人，背負著舊港封鎖令的秘密。',
+          fields: {
+            base: [
+              { id: 'f21', label: '外貌', value: '黑髮微長、左頰有舊傷疤，習慣披著防水油布披風。' },
+              { id: 'f25', label: '慣用手', value: '左手持燈、右手持短刃' }
+            ],
+            ability: [{ id: 'f22', label: '核心能力', value: '潮汐聽風：能憑海浪聲辨識十海里內的船隻與暗礁方位。' }],
+            inner: [{ id: 'f23', label: '印象代表', value: '深岩板色、暗礁、銅製提燈' }],
+            bg: [{ id: 'f24', label: '人物小傳', value: '前白鴉學社調查員，事故後自請駐守沉星港灣最南端燈塔。' }]
+          },
+          radar: [
+            { label: '體力', raw: '9' }, { label: '精神力', raw: '7' }, { label: '戰鬥/實務', raw: '9' },
+            { label: '智力/謀略', raw: '7' }, { label: '經濟/資源', raw: '5' }
+          ],
+          relations: [{ targetId: 'e1', label: '舊識兼契約搭檔' }]
+        },
+        {
+          id: 'e3', folder: '奇幻長篇', category: '世界觀', name: '星砂共鳴律', subtitle: '世界核心能量法則',
+          summary: '高純度星砂能記錄並重現記憶，但所有共鳴皆須等價消耗觀測者的感官。',
+          fields: {
+            core: [
+              { id: 'w1', label: '一句話核心概念', value: '記憶即重量，喚醒過去必須典當當下的感官。' },
+              { id: 'w2', label: '適用範圍', value: '全霧海群島與受星砂潮汐覆蓋的沿海城邦。' }
+            ],
+            rules: [
+              { id: 'w3', label: '運作機制/原理', value: '以特定頻率的星盤或音叉引導星砂結晶，釋放封存其中的影像與聲音。' },
+              { id: 'w4', label: '使用代價/反噬', value: '依回溯年份長短，暫時或永久剝奪視覺、聽覺或痛覺。' }
+            ],
+            conflict: [
+              { id: 'w5', label: '規則失效條件', value: '在「無月晦潮」期間，所有星砂會暫時惰性化且無法被任何媒介喚醒。' }
+            ]
+          },
+          relations: [{ targetId: 'e6', label: '核心運作法則' }]
+        },
+        {
+          id: 'e4', folder: '奇幻長篇', category: '地點', name: '沉星港灣', subtitle: '外海第三群島門戶',
+          summary: '終年被濃霧與星砂螢光包圍的半月形港口，連接內陸與無名海域。',
+          fields: {
+            geo: [
+              { id: 'l1', label: '地點類型', value: '半月形天然深水港與懸崖觀星聚落' },
+              { id: 'l2', label: '所屬區域/上層空間', value: '霧海群島・第三航道' },
+              { id: 'l3', label: '相鄰/可通往地點', value: '北接白塔內海航線，南臨鏡淵舊城區與南端燈塔。' }
+            ],
+            env: [
+              { id: 'l4', label: '氣候與治安', value: '終年多霧微寒；白天由港務衛隊巡邏，子夜晦潮後實施宵禁。' },
+              { id: 'l5', label: '劇情狀態演變', value: '初期表面平靜，隨著星盤裂縫擴大，外港逐漸出現記憶錯亂的迷航船隻。' }
+            ]
+          },
+          relations: [{ targetId: 'e1', label: '當前調查據點' }, { targetId: 'e2', label: '駐守地點' }]
+        },
+        {
+          id: 'e5', folder: '奇幻長篇', category: '組織勢力', name: '白鴉學社', subtitle: '古物與星砂研究機構',
+          summary: '表面上資助航海測繪的學術團體，暗中收集散落各港的殘缺星盤。',
+          fields: {
+            base: [
+              { id: 'o1', label: '宗旨與立場', value: '主張封存所有高危星砂遺物，防止霧海潮汐失控。' },
+              { id: 'o3', label: '據點分布', value: '內陸白塔總院與七處外海觀測站。' }
+            ],
+            power: [{ id: 'o2', label: '核心戰力', value: '擁有專屬測繪船隊與多位高階共鳴者。' }]
+          },
+          relations: [{ targetId: 'e1', label: '委託方' }]
+        },
+        {
+          id: 'e6', folder: '奇幻長篇', category: '關鍵道具', name: '殘缺星盤', subtitle: '缺失三分之一盤面的黃銅古儀',
+          summary: '能強行增幅星砂共鳴的古老測繪儀，缺口處仍殘留著三年前事故的波動。',
+          fields: {
+            base: [
+              { id: 'p1', label: '外觀描述', value: '巴掌大小的暗金黃銅星盤，東北側有明顯斷裂缺口。' },
+              { id: 'p2', label: '現任持有者', value: '陸沉舟保管，目前交予沈星回檢驗。' }
+            ],
+            effect: [
+              { id: 'p3', label: '核心效用', value: '可在無月晦潮期間強行引導方圓百米內的星砂共鳴。' },
+              { id: 'p4', label: '使用代價/限制', value: '每次啟動都會加速使用者左眼的星砂化侵蝕。' }
+            ]
+          },
+          relations: [{ targetId: 'e3', label: '依循法則' }]
+        },
+        {
+          id: 'e7', folder: '奇幻長篇', category: '其他', name: '晦朔航行禁忌', subtitle: '外海船員口耳相傳的行船守則',
+          summary: '每逢無月晦潮之夜，外海所有燈塔改點青色油燈，商船一律禁止鳴笛。',
+          fields: {
+            note: [
+              { id: 'n1', label: '起源傳說', value: '相傳三年前舊港封鎖令頒布後，首批違反宵禁的船隊在濃霧中聽見了自己的回聲。' },
+              { id: 'n2', label: '現行規定', value: '違者將被港務衛隊扣押航海憑證並強制隔離檢疫三日。' }
+            ]
+          },
+          relations: [{ targetId: 'e4', label: '適用海域' }]
+        }
+      ],
+      timelineMode: 'sync',
+      syncDualMode: false,
+      leftTrack: '世界編年史',
+      rightTrack: '主線劇情',
+      listTrackFilter: '全部軌道',
+      timelineSearch: '',
+      collapsedEras: {},
+      tracks: [
+        { name: '世界編年史', color: '#7990CA' },
+        { name: '主線劇情', color: '#E07A5F' },
+        { name: '角色秘辛', color: '#6B9080' }
+      ],
+      events: [
+        { id: 't1', folder: '奇幻長篇', era: '新曆 142 年', eraOrder: 1, time: '秋・晦朔前夕', order: 1, track: '世界編年史', title: '霧海第三航道異常漲潮', desc: '外海觀測站記錄到近十年最強的星砂潮汐波動，多艘商船偏離航道。', entryIds: ['e3', 'e4'], chapterIds: ['c1'] },
+        { id: 't2', folder: '奇幻長篇', era: '新曆 142 年', eraOrder: 1, time: '秋・晦朔前夕', order: 1, track: '主線劇情', title: '沈星回抵達沉星港灣', desc: '接獲白鴉學社密函後乘夜船抵港，於觀星台與陸沉舟會合。', entryIds: ['e1', 'e2', 'e4'], chapterIds: ['c1'] },
+        { id: 't3', folder: '奇幻長篇', era: '新曆 142 年', eraOrder: 1, time: '秋・晦朔之夜', order: 2, track: '主線劇情', title: '檢驗殘缺星盤', desc: '兩人在觀星台啟動殘缺星盤，讀取到三年前舊港燈塔的最後一段影像。', entryIds: ['e1', 'e2', 'e6'], chapterIds: ['c2'] }
+      ]
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(defaultState), ...parsed };
+        if (Array.isArray(merged.tracks) && typeof merged.tracks[0] === 'string') {
+          const palette = ['#7990CA', '#E07A5F', '#6B9080', '#939EB6', '#B5C3DF'];
+          merged.tracks = merged.tracks.map((name, i) => ({ name, color: palette[i % palette.length] }));
+        }
+        return merged;
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function uid(prefix = 'id') { return prefix + '_' + Math.random().toString(36).slice(2, 9); }
+    function esc(str = '') {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+    function renderRichText(text = '') {
+      const safe = esc(text);
+      return safe.replace(/\[\[([^\]]+)\]\]/g, (_, name) => {
+        const found = state.entries.find(e => e.name === name.trim());
+        if (found) return `<span class="wiki-link" onclick="event.stopPropagation();openEntryQuickModal('${found.id}')">[[${esc(name)}]]</span>`;
+        return `<span class="badge">${esc(name)}</span>`;
+      });
+    }
+    function filterByFolder(list) {
+      if (state.selectedFolder === '全部作品資料夾') return list;
+      return list.filter(item => !item.folder || item.folder === state.selectedFolder);
+    }
+
+    function renderFolderSelect() {
+      const sel = document.getElementById('folderFilter');
+      const opts = ['全部作品資料夾', ...state.folders];
+      sel.innerHTML = opts.map(f => `<option value="${esc(f)}" ${state.selectedFolder === f ? 'selected' : ''}>${esc(f)}</option>`).join('');
+      sel.onchange = e => { state.selectedFolder = e.target.value; saveState(); render(); };
+    }
+
+    function openFolderModal() {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>作品資料夾管理</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="newFolderInp" placeholder="輸入新資料夾名稱..." />
+              <button class="primary" onclick="addFolder()">新增</button>
+            </div>
+            ${state.folders.map((f, idx) => `
+              <div class="row-between" style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
+                <strong>${esc(f)}</strong>
+                <div style="display:flex;gap:4px;">
+                  <button class="sm" onclick="renameFolder(${idx})">改名</button>
+                  ${state.folders.length > 1 ? `<button class="danger sm" onclick="deleteFolder(${idx})">刪除</button>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function addFolder() {
+      const name = document.getElementById('newFolderInp')?.value.trim();
+      if (!name || state.folders.includes(name)) return;
+      state.folders.push(name);
+      state.selectedFolder = name;
+      saveState(); openFolderModal(); render();
+    }
+    function renameFolder(idx) {
+      const oldName = state.folders[idx];
+      const next = prompt('修改資料夾名稱：', oldName)?.trim();
+      if (!next || next === oldName) return;
+      state.folders[idx] = next;
+      if (state.selectedFolder === oldName) state.selectedFolder = next;
+      state.books.forEach(b => { if (b.folder === oldName) b.folder = next; });
+      state.entries.forEach(e => { if (e.folder === oldName) e.folder = next; });
+      state.events.forEach(ev => { if (ev.folder === oldName) ev.folder = next; });
+      saveState(); openFolderModal(); render();
+    }
+    function deleteFolder(idx) {
+      const target = state.folders[idx];
+      if (!confirm(`確定要刪除資料夾「${target}」嗎？（其中資料將移至第一個資料夾）`)) return;
+      state.folders.splice(idx, 1);
+      const fallback = state.folders[0];
+      if (state.selectedFolder === target) state.selectedFolder = '全部作品資料夾';
+      state.books.forEach(b => { if (b.folder === target) b.folder = fallback; });
+      state.entries.forEach(e => { if (e.folder === target) e.folder = fallback; });
+      state.events.forEach(ev => { if (ev.folder === target) ev.folder = fallback; });
+      saveState(); openFolderModal(); render();
+    }
+
+    document.getElementById('bottomNav').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      state.activeTab = btn.dataset.tab;
+      if (state.activeTab !== 'codex') state.selectedEntryId = null;
+      saveState(); render();
+    });
+
+    function render() {
+      try {
+        renderFolderSelect();
+        document.querySelectorAll('#bottomNav button').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === state.activeTab);
+        });
+        const root = document.getElementById('app');
+        if (state.activeTab === 'home') root.innerHTML = renderHome();
+        else if (state.activeTab === 'codex') root.innerHTML = renderCodex();
+        else if (state.activeTab === 'library') root.innerHTML = renderLibrary();
+        else if (state.activeTab === 'timeline') root.innerHTML = renderTimeline();
+        else if (state.activeTab === 'backup') root.innerHTML = renderBackup();
+      } catch (err) {
+        document.getElementById('app').innerHTML = `<div class="card"><strong>畫面載入異常</strong><div class="muted" style="margin:6px 0;">${esc(err.message)}</div><button class="primary" onclick="resetDemoData()">恢復預設資料</button></div>`;
+      }
+    }
+
+    /* ================= HOME ================= */
+    function renderHome() {
+      const books = filterByFolder(state.books);
+      const book = books.find(b => b.id === state.lastEdited?.bookId) || books[0];
+      let recentHtml = '<div class="muted">尚無最近編輯章節</div>';
+      if (book) {
+        const vol = book.volumes.find(v => v.id === state.lastEdited?.volumeId) || book.volumes[0];
+        const chap = vol?.chapters.find(c => c.id === state.lastEdited?.chapterId) || vol?.chapters[0];
+        if (chap) {
+          const words = chap.content.replace(/\s+/g, '').length;
+          const pct = Math.min(100, Math.round((words / (chap.targetWords || 2000)) * 100));
+          recentHtml = `
+            <div class="row-between">
+              <strong>${esc(book.title)} · ${esc(chap.title)}</strong>
+              <span class="badge amber">${esc(chap.status)}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">字數 ${words} / ${chap.targetWords || 2000}（${pct}%） · 更新於 ${esc(chap.updatedAt || '剛剛')}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button onclick="jumpToChapter('${book.id}','${vol.id}','${chap.id}','read')">閱讀此章</button>
+              <button class="primary" onclick="jumpToChapter('${book.id}','${vol.id}','${chap.id}','write')">繼續寫作</button>
+            </div>`;
+        }
+      }
+
+      let goalHtml = '<div class="muted">目前資料夾尚無作品</div>';
+      if (book) {
+        const allChaps = book.volumes.flatMap(v => v.chapters);
+        const totalWords = allChaps.reduce((acc, c) => acc + c.content.replace(/\s+/g, '').length, 0);
+        const doneCount = allChaps.filter(c => c.status === '已完成').length;
+        const pct = Math.min(100, Math.round((totalWords / (book.targetWords || 100000)) * 100));
+        goalHtml = `
+          <div class="row-between">
+            <div><span class="badge">${esc(book.folder)}</span> <strong>${esc(book.title)}</strong></div>
+            <span class="muted">已完稿 ${doneCount} / ${allChaps.length} 章</span>
+          </div>
+          <div class="muted" style="margin-top:6px;">累計總字數：<strong>${totalWords.toLocaleString()}</strong> / ${(book.targetWords || 100000).toLocaleString()} 字（${pct}%）</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <button onclick="state.activeTab='library';state.openBookId='${book.id}';state.openChapId=null;render()">進入作品目錄</button>`;
+      }
+
+      return `
+        <div class="card"><div class="section-title">最近更新</div>${recentHtml}</div>
+        <div class="card"><div class="section-title">完本目標</div>${goalHtml}</div>
+        <div class="card" onclick="openIdeaModal()" style="cursor:pointer;">
+          <div class="section-title" style="margin-bottom:0;">
+            <span>靈感便籤箱 <span class="badge">${state.ideas.length} 則</span></span>
+            <button class="accent sm" onclick="event.stopPropagation();openIdeaModal(true)">＋ 速記</button>
+          </div>
+        </div>`;
+    }
+
+    function openIdeaModal(focusNew = false, activeTag = '全部', search = '') {
+      const filtered = state.ideas.filter(i => {
+        const matchTag = activeTag === '全部' || i.tag === activeTag;
+        const matchText = !search || i.text.toLowerCase().includes(search.toLowerCase());
+        return matchTag && matchText;
+      });
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>靈感便籤箱</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <select id="newIdeaTag" style="width:110px;">${state.ideaTags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>
+              <input id="newIdeaText" placeholder="快速記下靈感、台詞或伏筆..." />
+              <button class="primary" onclick="addIdea()">新增</button>
+            </div>
+            <div class="pill-row">
+              <button class="pill ${activeTag==='全部'?'active':''}" onclick="openIdeaModal(false,'全部','${esc(search)}')">全部 (${state.ideas.length})</button>
+              ${state.ideaTags.map(t => {
+                const cnt = state.ideas.filter(i => i.tag === t).length;
+                return `<button class="pill ${activeTag===t?'active':''}" onclick="openIdeaModal(false,'${esc(t)}','${esc(search)}')">${esc(t)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+            <input placeholder="搜尋便籤關鍵字..." value="${esc(search)}" oninput="openIdeaModal(false,'${esc(activeTag)}',this.value)" style="margin-bottom:10px;" />
+            <div>
+              ${filtered.length ? filtered.map(item => `
+                <div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--bg-main);">
+                  <div class="row-between" style="margin-bottom:4px;">
+                    <select style="width:auto;padding:2px 6px;font-size:12px;background:var(--warm-amber);" onchange="changeIdeaTag('${item.id}',this.value,'${esc(activeTag)}','${esc(search)}')">
+                      ${state.ideaTags.map(t => `<option value="${esc(t)}" ${item.tag===t?'selected':''}>${esc(t)}</option>`).join('')}
+                    </select>
+                    <div style="display:flex;gap:4px;">
+                      <button class="sm" onclick="transferIdeaToChapter('${item.id}','outline')">轉入細綱</button>
+                      <button class="sm" onclick="transferIdeaToChapter('${item.id}','content')">插入正文</button>
+                      <button class="danger sm" onclick="deleteIdea('${item.id}','${esc(activeTag)}','${esc(search)}')">刪除</button>
+                    </div>
+                  </div>
+                  <div>${esc(item.text)}</div>
+                </div>`).join('') : '<div class="muted">尚無符合條件的靈感便籤</div>'}
+            </div>
+          </div>
+        </div>`;
+      if (focusNew) setTimeout(() => document.getElementById('newIdeaText')?.focus(), 50);
+    }
+    function addIdea() {
+      const text = document.getElementById('newIdeaText').value.trim();
+      const tag = document.getElementById('newIdeaTag').value;
+      if (!text) return;
+      state.ideas.unshift({ id: uid('idea'), tag, text, updatedAt: new Date().toLocaleString('zh-TW', { hour12: false }) });
+      saveState(); openIdeaModal(); render();
+    }
+    function changeIdeaTag(id, tag, activeTag, search) {
+      const it = state.ideas.find(i => i.id === id);
+      if (it) { it.tag = tag; saveState(); openIdeaModal(false, activeTag, search); }
+    }
+    function deleteIdea(id, activeTag, search) {
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      saveState(); openIdeaModal(false, activeTag, search); render();
+    }
+    function transferIdeaToChapter(ideaId, targetField) {
+      const idea = state.ideas.find(i => i.id === ideaId);
+      const book = state.books.find(b => b.id === state.lastEdited?.bookId) || state.books[0];
+      const vol = book?.volumes.find(v => v.id === state.lastEdited?.volumeId) || book?.volumes[0];
+      const chap = vol?.chapters.find(c => c.id === state.lastEdited?.chapterId) || vol?.chapters[0];
+      if (!idea || !chap) return alert('尚無可轉入的目標章節');
+      if (targetField === 'outline') chap.outline = (chap.outline ? chap.outline + '\n' : '') + idea.text;
+      else chap.content = (chap.content ? chap.content + '\n' : '') + idea.text;
+      chap.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false });
+      saveState(); closeModal(); jumpToChapter(book.id, vol.id, chap.id, 'write');
+    }
+    function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+
+    /* ================= CODEX (設定集) ================= */
+    function openEntry(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+      closeModal();
+      state.activeTab = 'codex';
+      state.selectedEntryId = id;
+      const cfg = CATEGORY_CONFIG[entry.category] || CATEGORY_CONFIG['世界觀'];
+      state.detailTab = cfg.tabs[0].id;
+      state.detailEditMode = false;
+      state.presetDrawerOpen = false;
+      saveState(); render();
+    }
+    function openEntryQuickModal(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+      const fields = Object.values(entry.fields || {}).flat();
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title">
+              <span><span class="badge">${esc(entry.category)}</span> ${esc(entry.name)}</span>
+              <button class="sm" onclick="closeModal()">關閉</button>
+            </div>
+            ${entry.subtitle ? `<div class="muted" style="margin-bottom:4px;">${esc(entry.subtitle)}</div>` : ''}
+            <div style="margin-bottom:10px;">${esc(entry.summary || '')}</div>
+            ${fields.map(f => `<div style="padding:6px 0;border-top:1px solid var(--bg-sub);"><strong>${esc(f.label)}：</strong>${esc(f.value || '尚未填寫')}</div>`).join('')}
+            <div style="margin-top:12px;text-align:right;">
+              <button class="primary sm" onclick="openEntry('${entry.id}')">前往完整詞條頁 →</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCodex() {
+      if (state.selectedEntryId) return renderCodexDetail();
+      const cats = ['全部', ...Object.keys(CATEGORY_CONFIG)];
+      const list = getFilteredCodexEntries(state.codexSearch);
+
+      return `
+        <div class="search-row">
+          <input id="codexSearchInput" placeholder="搜尋詞條、分類、屬性或關係..." value="${esc(state.codexSearch)}" oninput="onCodexSearch(this.value)" style="padding-right:28px;" />
+          ${state.codexSearch ? `<button class="sm" onclick="state.codexSearch='';saveState();render()" style="position:absolute;right:4px;top:4px;border:none;background:transparent;">×</button>` : ''}
+        </div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div class="seg-group">
+            <button class="${state.codexViewMode==='grid'?'active':''}" onclick="state.codexViewMode='grid';saveState();render()">網格</button>
+            <button class="${state.codexViewMode==='list'?'active':''}" onclick="state.codexViewMode='list';saveState();render()">清單</button>
+          </div>
+          <button class="accent" onclick="openNewEntryModal()">＋ 新增詞條</button>
+        </div>
+        <div class="pill-row">
+          ${cats.map(c => `<button class="pill ${state.codexCategoryFilter===c?'active':''}" onclick="state.codexCategoryFilter='${esc(c)}';saveState();render()">${esc(c)}</button>`).join('')}
+        </div>
+        <div id="codexListContainer">${renderCodexItems(list)}</div>`;
+    }
+
+    function getFilteredCodexEntries(query) {
+      const q = (query || '').trim().toLowerCase();
+      return filterByFolder(state.entries).filter(e => {
+        const matchCat = state.codexCategoryFilter === '全部' || e.category === state.codexCategoryFilter;
+        if (!q) return matchCat;
+        const fieldText = Object.values(e.fields || {}).flat().map(f => f.label + ' ' + f.value).join(' ').toLowerCase();
+        const relText = (e.relations || []).map(r => {
+          const t = state.entries.find(x => x.id === r.targetId);
+          return (t ? t.name : '') + ' ' + r.label;
+        }).join(' ').toLowerCase();
+        return matchCat && (e.name.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || (e.summary || '').toLowerCase().includes(q) || fieldText.includes(q) || relText.includes(q));
+      });
+    }
+
+    function onCodexSearch(val) {
+      state.codexSearch = val;
+      saveState();
+      const box = document.getElementById('codexListContainer');
+      if (box) box.innerHTML = renderCodexItems(getFilteredCodexEntries(val));
+    }
+
+    function renderCodexItems(list) {
+      if (!list.length) return '<div class="card muted">目前沒有符合的設定詞條</div>';
+      if (state.codexViewMode === 'grid') {
+        return `<div class="codex-grid">${list.map(e => `
+          <div class="codex-grid-item" onclick="openEntry('${e.id}')">
+            <span class="badge" style="align-self:flex-start;">${esc(e.category)}</span>
+            <strong style="color:var(--ink-dark);">${esc(e.name)}</strong>
+            <div class="muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(e.summary || '尚無摘要')}</div>
+          </div>`).join('')}</div>`;
+      }
+      return list.map(e => {
+        const cfg = CATEGORY_CONFIG[e.category] || CATEGORY_CONFIG['世界觀'];
+        const firstTab = cfg.tabs[0];
+        const firstFields = (e.fields && firstTab && e.fields[firstTab.id]) || [];
+        const firstTabLines = firstFields.length
+          ? firstFields.map(f => `<div class="list-tab-line"><strong>${esc(f.label)}：</strong>${esc(f.value || '未填')}</div>`).join('')
+          : `<div class="muted">尚未填寫${esc(firstTab ? firstTab.label : '基礎設定')}</div>`;
+        return `
+          <div class="card" onclick="openEntry('${e.id}')" style="cursor:pointer;">
+            <div class="row-between">
+              <div><span class="badge">${esc(e.category)}</span> <strong>${esc(e.name)}</strong> <span class="muted">${esc(e.subtitle || '')}</span></div>
+              <span class="muted">查看詳情 →</span>
+            </div>
+            <div style="margin-top:6px;">${esc(e.summary || '')}</div>
+            <div class="list-tab-summary">
+              <div class="muted" style="font-weight:600;margin-bottom:2px;">${esc(firstTab ? firstTab.label : '基礎設定')}</div>
+              ${firstTabLines}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCodexDetail() {
+      const entry = state.entries.find(e => e.id === state.selectedEntryId);
+      if (!entry) { state.selectedEntryId = null; return renderCodex(); }
+      const cfg = CATEGORY_CONFIG[entry.category] || CATEGORY_CONFIG['世界觀'];
+      const currentTabObj = cfg.tabs.find(t => t.id === state.detailTab) || cfg.tabs[0];
+      state.detailTab = currentTabObj.id;
+
+      let tabBodyHtml = '';
+      if (currentTabObj.isRel) {
+        const rels = entry.relations || [];
+        tabBodyHtml = `
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="muted">雙向明確關聯</span>
+            <button class="sm ${state.detailEditMode?'primary':''}" onclick="state.detailEditMode=!state.detailEditMode;render()">${state.detailEditMode ? '完成編輯' : '編輯'}</button>
+          </div>
+          ${state.detailEditMode ? `
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+              <select id="relTargetSelect" style="flex:1;min-width:130px;">
+                ${state.entries.filter(x => x.id !== entry.id).map(x => `<option value="${x.id}">[${esc(x.category)}] ${esc(x.name)}</option>`).join('')}
+              </select>
+              <input id="relLabelInput" placeholder="關係描述（例如：舊識、宿敵、據點）" style="flex:1;min-width:140px;" />
+              <button class="primary" onclick="addEntryRelation('${entry.id}')">新增關聯</button>
+            </div>` : ''}
+          ${rels.length ? rels.map((r, idx) => {
+            const target = state.entries.find(x => x.id === r.targetId);
+            if (!target) return '';
+            return `<div class="field-row row-between">
+              <div onclick="openEntry('${target.id}')" style="cursor:pointer;">
+                <span class="badge">${esc(target.category)}</span> <strong>${esc(target.name)}</strong>
+                <span class="muted"> · ${esc(r.label)}</span>
+              </div>
+              ${state.detailEditMode ? `<button class="danger sm" onclick="removeEntryRelation('${entry.id}',${idx})">移除</button>` : '<span class="muted">→</span>'}
+            </div>`;
+          }).join('') : '<div class="muted" style="padding:10px 0;">尚未建立雙向關聯詞條</div>'}`;
+      } else if (currentTabObj.isFootprint) {
+        const relEvents = state.events.filter(ev => (ev.entryIds || []).includes(entry.id));
+        const relChapters = [];
+        state.books.forEach(b => b.volumes.forEach(v => v.chapters.forEach(c => {
+          if (c.content.includes(`[[${entry.name}]]`)) relChapters.push({ book: b, vol: v, chap: c });
+        })));
+        tabBodyHtml = `
+          <div class="field-row">
+            <div class="field-label">關聯時間流（${relEvents.length}）</div>
+            ${relEvents.length ? relEvents.map(ev => `
+              <div style="padding:6px 0;border-bottom:1px dashed var(--border);">
+                <span class="badge amber">${esc(ev.era)} · ${esc(ev.time)}</span> <strong>${esc(ev.title)}</strong>
+                <div class="muted">${esc(ev.desc)}</div>
+              </div>`).join('') : '<div class="muted">尚無關聯時間流事件</div>'}
+          </div>
+          <div class="field-row">
+            <div class="field-label">出現章節（${relChapters.length}）</div>
+            ${relChapters.length ? relChapters.map(rc => `
+              <div class="row-between" style="padding:6px 0;">
+                <span>${esc(rc.book.title)} · <strong>${esc(rc.chap.title)}</strong></span>
+                <button class="sm" onclick="jumpToChapter('${rc.book.id}','${rc.vol.id}','${rc.chap.id}','read')">前往閱讀</button>
+              </div>`).join('') : `<div class="muted">作品正文中尚未以 [[${esc(entry.name)}]] 標記</div>`}
+          </div>`;
+      } else {
+        const fields = (entry.fields && entry.fields[currentTabObj.id]) || [];
+        tabBodyHtml = `
+          <div class="row-between" style="margin-bottom:8px;">
+            <button class="sm" onclick="state.presetDrawerOpen=!state.presetDrawerOpen;render()">＋ 新增欄位</button>
+            <div style="display:flex;gap:6px;">
+              <button class="sm ${state.detailEditMode?'primary':''}" onclick="state.detailEditMode=!state.detailEditMode;render()">${state.detailEditMode ? '完成編輯' : '編輯'}</button>
+              <button class="sm" onclick="applyCategoryTemplate('${entry.id}','${currentTabObj.id}')">套用模板</button>
+            </div>
+          </div>
+          ${state.presetDrawerOpen ? `
+            <div class="preset-drawer">
+              ${currentTabObj.noPresets ? '' : `
+                <div class="muted" style="margin-bottom:6px;">快捷預設欄位（點選即加入）：</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                  ${(currentTabObj.presets || []).map(p => `<button class="sm" onclick="addFieldToEntry('${entry.id}','${currentTabObj.id}','${esc(p)}')">＋ ${esc(p)}</button>`).join('')}
+                </div>`}
+              <div style="display:flex;gap:6px;">
+                <input id="customFieldName" placeholder="輸入自訂欄位名稱..." />
+                <button class="primary sm" onclick="addCustomField('${entry.id}','${currentTabObj.id}')">加入</button>
+              </div>
+            </div>` : ''}
+          ${fields.length ? fields.map((f, idx) => `
+            <div class="field-row">
+              <div class="field-label">
+                ${state.detailEditMode
+                  ? `<input value="${esc(f.label)}" oninput="updateField('${entry.id}','${currentTabObj.id}',${idx},'label',this.value)" style="max-width:200px;padding:3px 6px;" />`
+                  : `<span>${esc(f.label)}</span>`}
+                ${state.detailEditMode ? `
+                  <div style="display:flex;gap:4px;">
+                    <button class="sm" onclick="moveField('${entry.id}','${currentTabObj.id}',${idx},-1)">↑</button>
+                    <button class="sm" onclick="moveField('${entry.id}','${currentTabObj.id}',${idx},1)">↓</button>
+                    <button class="danger sm" onclick="deleteField('${entry.id}','${currentTabObj.id}',${idx})">刪除</button>
+                  </div>` : ''}
+              </div>
+              ${state.detailEditMode
+                ? `<textarea rows="2" oninput="updateField('${entry.id}','${currentTabObj.id}',${idx},'value',this.value)">${esc(f.value)}</textarea>`
+                : `<div>${f.value ? renderRichText(f.value) : '<span class="muted">尚未填寫</span>'}</div>`}
+            </div>`).join('') : '<div class="muted" style="padding:10px 0;">此分頁尚無欄位，可點擊左上角「＋ 新增欄位」加入。</div>'}
+          ${entry.category === '角色設定' && currentTabObj.id === 'ability' ? renderRadarSection(entry) : ''}`;
+      }
+
+      return `
+        <div class="detail-banner" style="background:${cfg.color};">
+          <div class="row-between">
+            <button class="sm" onclick="state.selectedEntryId=null;render()">← 返回設定集</button>
+            <button class="sm" onclick="deleteEntry('${entry.id}')">刪除詞條</button>
+          </div>
+          <div style="margin-top:10px;">
+            ${state.detailEditMode
+              ? `<input value="${esc(entry.name)}" oninput="updateEntryMeta('${entry.id}','name',this.value)" style="margin-bottom:6px;font-weight:700;" />
+                 <input value="${esc(entry.subtitle||'')}" placeholder="定位副標" oninput="updateEntryMeta('${entry.id}','subtitle',this.value)" style="margin-bottom:6px;" />
+                 <input value="${esc(entry.summary||'')}" placeholder="一句話摘要" oninput="updateEntryMeta('${entry.id}','summary',this.value)" />`
+              : `<div style="font-size:18px;font-weight:700;">${esc(entry.name)} <span style="font-size:12px;opacity:0.9;font-weight:400;">· ${esc(entry.category)}</span></div>
+                 ${entry.subtitle ? `<div style="font-size:13px;opacity:0.92;margin-top:2px;">${esc(entry.subtitle)}</div>` : ''}
+                 ${entry.summary ? `<div style="font-size:13px;opacity:0.88;margin-top:4px;">${esc(entry.summary)}</div>` : ''}`}
+          </div>
+          <div class="detail-tabs">
+            ${cfg.tabs.map(t => `<button class="${t.id===currentTabObj.id?'active':''}" onclick="state.detailTab='${t.id}';state.presetDrawerOpen=false;render()">${esc(t.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="detail-body">${tabBodyHtml}</div>`;
+    }
+
+    function parseRadarVal(raw, max) {
+      const s = String(raw || '').trim().toUpperCase();
+      const map = { SSS: max, SS: max * 0.95, S: max * 0.9, 'A+': max * 0.85, A: max * 0.8, B: max * 0.65, C: max * 0.5, D: max * 0.35, E: max * 0.2, F: max * 0.1 };
+      if (map[s] !== undefined) return map[s];
+      const num = parseFloat(s.replace(/[^0-9.]/g, ''));
+      return isNaN(num) ? 0 : Math.min(max, Math.max(0, num));
+    }
+
+    function renderRadarSection(entry) {
+      const max = Number(state.radarMaxLevel) || 10;
+      const radar = entry.radar || [
+        { label: '體力', raw: '5' }, { label: '精神力', raw: '5' }, { label: '戰鬥/實務', raw: '5' },
+        { label: '智力/謀略', raw: '5' }, { label: '經濟/資源', raw: '5' }
+      ];
+      const cx = 110, cy = 110, r = 74;
+      const pts = radar.map((item, i) => {
+        const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+        const ratio = parseRadarVal(item.raw, max) / max;
+        return `${(cx + Math.cos(angle) * r * ratio).toFixed(1)},${(cy + Math.sin(angle) * r * ratio).toFixed(1)}`;
+      }).join(' ');
+      const grid = [0.33, 0.66, 1].map(scale => {
+        const gpts = [0,1,2,3,4].map(i => {
+          const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+          return `${(cx + Math.cos(angle) * r * scale).toFixed(1)},${(cy + Math.sin(angle) * r * scale).toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${gpts}" fill="none" stroke="#CBD5E1" stroke-width="1" />`;
+      }).join('');
+      const labels = radar.map((item, i) => {
+        const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+        const lx = cx + Math.cos(angle) * (r + 22);
+        const ly = cy + Math.sin(angle) * (r + 16);
+        return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" fill="#2D3748">${esc(item.label)}</text>`;
+      }).join('');
+
+      return `
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong>五維能力設定（滿級：${max}）</strong>
+            ${state.detailEditMode ? `<div style="display:flex;align-items:center;gap:6px;"><span class="muted">級數自訂：</span><input type="number" min="1" value="${max}" oninput="state.radarMaxLevel=Math.max(1,Number(this.value)||10);saveState();render()" style="width:72px;padding:3px 6px;" /></div>` : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:210px 1fr;gap:12px;align-items:center;">
+            <svg viewBox="0 0 220 220" width="205" height="205" style="margin:0 auto;display:block;">
+              ${grid}
+              <polygon points="${pts}" fill="rgba(121, 144, 202, 0.35)" stroke="#7990CA" stroke-width="2" />
+              ${labels}
+            </svg>
+            <div>
+              ${radar.map((item, idx) => {
+                const pct = Math.min(100, Math.round((parseRadarVal(item.raw, max) / max) * 100));
+                return `
+                  <div style="margin-bottom:8px;">
+                    <div class="row-between" style="font-size:12px;">
+                      ${state.detailEditMode
+                        ? `<input value="${esc(item.label)}" oninput="updateRadar('${entry.id}',${idx},'label',this.value)" style="width:105px;padding:2px 6px;" />
+                           <input type="text" value="${esc(item.raw)}" placeholder="數字或S/A/B" oninput="updateRadar('${entry.id}',${idx},'raw',this.value)" style="width:85px;padding:2px 6px;" />`
+                        : `<span>${esc(item.label)}</span><strong>${esc(item.raw)} / ${max}</strong>`}
+                    </div>
+                    <div class="progress-bar" style="margin:4px 0;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function updateEntryMeta(id, key, val) {
+      const e = state.entries.find(x => x.id === id);
+      if (e) { e[key] = val; saveState(); }
+    }
+    function updateRadar(id, idx, key, val) {
+      const e = state.entries.find(x => x.id === id);
+      if (!e) return;
+      if (!e.radar) e.radar = [{label:'體力',raw:'5'},{label:'精神力',raw:'5'},{label:'戰鬥/實務',raw:'5'},{label:'智力/謀略',raw:'5'},{label:'經濟/資源',raw:'5'}];
+      e.radar[idx][key] = val;
+      saveState(); render();
+    }
+    function addFieldToEntry(entryId, tabId, label) {
+      const e = state.entries.find(x => x.id === entryId);
+      if (!e) return;
+      if (!e.fields) e.fields = {};
+      if (!e.fields[tabId]) e.fields[tabId] = [];
+      e.fields[tabId].push({ id: uid('fld'), label, value: '' });
+      state.detailEditMode = true;
+      saveState(); render();
+    }
+    function addCustomField(entryId, tabId) {
+      const label = document.getElementById('customFieldName')?.value.trim();
+      if (!label) return;
+      addFieldToEntry(entryId, tabId, label);
+    }
+    function updateField(entryId, tabId, idx, key, val) {
+      const e = state.entries.find(x => x.id === entryId);
+      if (e?.fields?.[tabId]?.[idx]) { e.fields[tabId][idx][key] = val; saveState(); }
+    }
+    function moveField(entryId, tabId, idx, dir) {
+      const arr = state.entries.find(x => x.id === entryId)?.fields?.[tabId];
+      if (!arr || idx + dir < 0 || idx + dir >= arr.length) return;
+      [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]];
+      saveState(); render();
+    }
+    function deleteField(entryId, tabId, idx) {
+      const arr = state.entries.find(x => x.id === entryId)?.fields?.[tabId];
+      if (!arr) return;
+      arr.splice(idx, 1); saveState(); render();
+    }
+    function applyCategoryTemplate(entryId, tabId) {
+      const src = state.entries.find(x => x.id === entryId);
+      if (!src) return;
+      const labels = (src.fields?.[tabId] || []).map(f => f.label);
+      state.entries.forEach(item => {
+        if (item.category === src.category && item.id !== src.id) {
+          if (!item.fields) item.fields = {};
+          const existing = item.fields[tabId] || [];
+          labels.forEach(lbl => {
+            if (!existing.some(f => f.label === lbl)) existing.push({ id: uid('fld'), label: lbl, value: '' });
+          });
+          item.fields[tabId] = existing;
+        }
+      });
+      saveState(); alert(`已將「${src.category}」目前分頁的欄位結構同步套用至同分類詞條。`);
+    }
+    function addEntryRelation(entryId) {
+      const targetId = document.getElementById('relTargetSelect')?.value;
+      const label = document.getElementById('relLabelInput')?.value.trim() || '關聯';
+      const src = state.entries.find(x => x.id === entryId);
+      const tgt = state.entries.find(x => x.id === targetId);
+      if (!src || !tgt) return;
+      src.relations = src.relations || [];
+      tgt.relations = tgt.relations || [];
+      src.relations.push({ targetId, label });
+      tgt.relations.push({ targetId: entryId, label });
+      saveState(); render();
+    }
+    function removeEntryRelation(entryId, idx) {
+      const src = state.entries.find(x => x.id === entryId);
+      if (!src?.relations) return;
+      src.relations.splice(idx, 1); saveState(); render();
+    }
+    function deleteEntry(id) {
+      if (!confirm('確定要刪除此設定詞條嗎？')) return;
+      state.entries = state.entries.filter(x => x.id !== id);
+      state.selectedEntryId = null;
+      saveState(); render();
+    }
+    function openNewEntryModal() {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>新增設定詞條</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <select id="neCat">${Object.keys(CATEGORY_CONFIG).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+              <input id="neName" placeholder="詞條名稱（必填）" />
+              <input id="neSub" placeholder="定位副標（選填）" />
+              <input id="neSum" placeholder="一句話摘要（選填）" />
+              <button class="primary" onclick="createEntry()">建立詞條</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function createEntry() {
+      const category = document.getElementById('neCat').value;
+      const name = document.getElementById('neName').value.trim();
+      if (!name) return;
+      const newObj = {
+        id: uid('ent'),
+        folder: state.selectedFolder === '全部作品資料夾' ? state.folders[0] : state.selectedFolder,
+        category, name,
+        subtitle: document.getElementById('neSub').value.trim(),
+        summary: document.getElementById('neSum').value.trim(),
+        fields: {}, relations: []
+      };
+      state.entries.unshift(newObj);
+      closeModal(); openEntry(newObj.id);
+    }
+
+    /* ================= TIMELINE (時間流) ================= */
+    function getTrackColor(trackName) {
+      const t = state.tracks.find(x => x.name === trackName);
+      return t ? t.color : '#7990CA';
+    }
+
+    function renderTimeline() {
+      const evs = filterByFolder(state.events).filter(ev => {
+        const q = (state.timelineSearch || '').trim().toLowerCase();
+        if (!q) return true;
+        const entryNames = (ev.entryIds || []).map(eid => state.entries.find(x => x.id === eid)?.name || '').join(' ').toLowerCase();
+        const chapNames = (ev.chapterIds || []).map(cid => findChapterById(cid)?.chap.title || '').join(' ').toLowerCase();
+        return (ev.era || '').toLowerCase().includes(q) ||
+               (ev.time || '').toLowerCase().includes(q) ||
+               (ev.title || '').toLowerCase().includes(q) ||
+               (ev.desc || '').toLowerCase().includes(q) ||
+               (ev.track || '').toLowerCase().includes(q) ||
+               entryNames.includes(q) || chapNames.includes(q);
+      });
+
+      const eraMap = new Map();
+      evs.forEach(ev => {
+        const eraName = ev.era || '未分組紀元';
+        if (!eraMap.has(eraName)) eraMap.set(eraName, { name: eraName, order: ev.eraOrder ?? 999, items: [] });
+        const g = eraMap.get(eraName);
+        g.order = Math.min(g.order, ev.eraOrder ?? 999);
+        g.items.push(ev);
+      });
+      const eras = Array.from(eraMap.values()).sort((a, b) => a.order - b.order);
+
+      return `
+        <div class="search-row">
+          <input id="tlSearchInput" placeholder="搜尋紀元、事件、登場設定或章節..." value="${esc(state.timelineSearch)}" oninput="onTimelineSearch(this.value)" style="padding-right:28px;" />
+          ${state.timelineSearch ? `<button class="sm" onclick="state.timelineSearch='';saveState();render()" style="position:absolute;right:4px;top:4px;border:none;background:transparent;">×</button>` : ''}
+        </div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div class="seg-group">
+            <button class="${state.timelineMode==='sync'?'active':''}" onclick="state.timelineMode='sync';saveState();render()">雙軌同步</button>
+            <button class="${state.timelineMode==='list'?'active':''}" onclick="state.timelineMode='list';saveState();render()">時間軸列表</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button onclick="openTrackModal()">軌道</button>
+            <button class="accent" onclick="openEventModal()">＋ 事件</button>
+          </div>
+        </div>
+
+        ${state.timelineMode === 'sync' ? `
+          <div class="card" style="padding:10px 12px;">
+            <div class="row-between">
+              <div>
+                <strong>同步檢視軌道設定（同時間錨點水平對照）</strong>
+                <div class="muted">${state.syncDualMode ? `雙軌對照：${esc(state.leftTrack)} ↔ ${esc(state.rightTrack)}` : `目前以橫向多欄並排顯示全部 ${state.tracks.length} 條時間軌道`}</div>
+              </div>
+              <button class="primary sm" onclick="state.syncDualMode=!state.syncDualMode;saveState();render()">${state.syncDualMode ? '顯示全部軌道' : '切換雙軌對照'}</button>
+            </div>
+            ${state.syncDualMode ? `
+              <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+                <select onchange="state.leftTrack=this.value;saveState();render()">
+                  ${state.tracks.map(t => `<option value="${esc(t.name)}" ${state.leftTrack===t.name?'selected':''}>左欄：${esc(t.name)}</option>`).join('')}
+                </select>
+                <button class="sm" onclick="[state.leftTrack,state.rightTrack]=[state.rightTrack,state.leftTrack];saveState();render()">⇄</button>
+                <select onchange="state.rightTrack=this.value;saveState();render()">
+                  ${state.tracks.map(t => `<option value="${esc(t.name)}" ${state.rightTrack===t.name?'selected':''}>右欄：${esc(t.name)}</option>`).join('')}
+                </select>
+              </div>` : ''}
+          </div>` : `
+          <div class="pill-row">
+            <button class="pill ${state.listTrackFilter==='全部軌道'?'active':''}" onclick="state.listTrackFilter='全部軌道';saveState();render()">全部軌道</button>
+            ${state.tracks.map(t => `<button class="pill ${state.listTrackFilter===t.name?'active':''}" onclick="state.listTrackFilter='${esc(t.name)}';saveState();render()">${esc(t.name)}</button>`).join('')}
+          </div>`}
+
+        <div id="timelineBody">${renderTimelineBody(eras)}</div>`;
+    }
+
+    function onTimelineSearch(val) {
+      state.timelineSearch = val;
+      saveState();
+      render();
+      const inp = document.getElementById('tlSearchInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    function renderTimelineBody(eras) {
+      if (!eras.length) return '<div class="card muted">目前尚無符合條件的時間流事件</div>';
+      const searching = Boolean((state.timelineSearch || '').trim());
+
+      return eras.map(eraObj => {
+        let items = eraObj.items;
+        if (state.timelineMode === 'list' && state.listTrackFilter !== '全部軌道') {
+          items = items.filter(i => i.track === state.listTrackFilter);
+        }
+        if (!items.length) return '';
+        const isCollapsed = !searching && Boolean(state.collapsedEras[eraObj.name]);
+
+        const anchorMap = new Map();
+        items.forEach(ev => {
+          const aKey = `${ev.order || 0}__${ev.time || '未標記時間'}`;
+          if (!anchorMap.has(aKey)) anchorMap.set(aKey, { time: ev.time || '未標記時間', order: ev.order || 0, list: [] });
+          anchorMap.get(aKey).list.push(ev);
+        });
+        const anchors = Array.from(anchorMap.values()).sort((a, b) => a.order - b.order);
+
+        return `
+          <div style="margin-bottom:12px;">
+            <div class="era-bar">
+              <div onclick="state.collapsedEras['${esc(eraObj.name)}']=!state.collapsedEras['${esc(eraObj.name)}'];saveState();render()" style="cursor:pointer;flex:1;">
+                <strong>${isCollapsed ? '▸' : '▾'} ${esc(eraObj.name)}</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button class="sm" onclick="openEditEraModal('${esc(eraObj.name)}',${eraObj.order})">編輯紀元</button>
+                <span class="muted">${items.length} 件</span>
+              </div>
+            </div>
+            ${isCollapsed ? '' : anchors.map(anc => {
+              const showList = state.timelineMode === 'sync' && state.syncDualMode
+                ? anc.list.filter(ev => ev.track === state.leftTrack || ev.track === state.rightTrack)
+                : anc.list;
+              return `
+                <div class="anchor-box">
+                  <div class="row-between" style="margin-bottom:8px;">
+                    <span class="muted" style="font-weight:600;">◷ ${esc(anc.time)}</span>
+                    <div style="display:flex;gap:4px;">
+                      <button class="sm" onclick="openEventModal('${esc(eraObj.name)}','${esc(anc.time)}',${anc.order})">＋並行</button>
+                      ${anc.list.length > 1 ? `<button class="sm" onclick="openCompareModal('${esc(eraObj.name)}','${esc(anc.time)}',${anc.order})">視窗對照 (${anc.list.length})</button>` : ''}
+                    </div>
+                  </div>
+                  ${state.timelineMode === 'sync'
+                    ? (state.syncDualMode
+                      ? `<div class="sync-dual-grid">
+                          ${[state.leftTrack, state.rightTrack].map(tr => {
+                            const trEvs = showList.filter(e => e.track === tr);
+                            return `<div>${trEvs.length ? trEvs.map(renderTimelineEventCard).join('') : `<div class="muted" style="border:1px dashed var(--periwinkle);border-radius:8px;padding:12px;text-align:center;">${esc(tr)}<br/><button class="sm" style="margin-top:4px;" onclick="openEventModal('${esc(eraObj.name)}','${esc(anc.time)}',${anc.order},'${esc(tr)}')">＋ 補齊</button></div>`}</div>`;
+                          }).join('')}
+                        </div>`
+                      : `<div class="sync-row-scroll">${showList.map(renderTimelineEventCard).join('')}</div>`)
+                    : `<div>${showList.map(renderTimelineEventCard).join('')}</div>`}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('');
+    }
+
+    function renderTimelineEventCard(ev) {
+      const color = getTrackColor(ev.track);
+      return `
+        <div class="sync-card" style="border-left-color:${color};margin-bottom:6px;">
+          <div class="row-between" style="margin-bottom:4px;flex-wrap:nowrap;">
+            <span style="font-size:12px;font-weight:700;color:${color};">${esc(ev.track)}</span>
+            <div style="display:flex;gap:4px;">
+              <button class="sm" onclick="openEventModal('','',0,'','${ev.id}')">編</button>
+              <button class="danger sm" onclick="deleteEvent('${ev.id}')">刪</button>
+            </div>
+          </div>
+          <div style="font-weight:700;color:var(--ink-dark);margin-bottom:4px;">${esc(ev.title)}</div>
+          ${ev.desc ? `<div class="muted" style="color:var(--ink-main);margin-bottom:6px;">${esc(ev.desc)}</div>` : ''}
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${(ev.entryIds || []).map(eid => {
+              const ent = state.entries.find(x => x.id === eid);
+              return ent ? `<span class="badge" style="cursor:pointer;" onclick="openEntryQuickModal('${ent.id}')">${esc(ent.name)}</span>` : '';
+            }).join('')}
+            ${(ev.chapterIds || []).map(cid => {
+              const found = findChapterById(cid);
+              return found ? `<span class="badge amber" style="cursor:pointer;" onclick="jumpToChapter('${found.book.id}','${found.vol.id}','${found.chap.id}','read')">${esc(found.chap.title)}</span>` : '';
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function openEditEraModal(oldEra, oldOrder) {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>編輯紀元</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="muted">紀元名稱</label>
+              <input id="editEraName" value="${esc(oldEra)}" />
+              <label class="muted">紀元排序權重（數字越小越靠前）</label>
+              <input id="editEraOrder" type="number" value="${oldOrder === 999 ? 1 : oldOrder}" />
+              <button class="primary" onclick="saveEditedEra('${esc(oldEra)}')">儲存紀元變更</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function saveEditedEra(oldEra) {
+      const nextName = document.getElementById('editEraName')?.value.trim() || '未分組紀元';
+      const nextOrder = Number(document.getElementById('editEraOrder')?.value) || 1;
+      state.events.forEach(ev => {
+        if ((ev.era || '未分組紀元') === oldEra) {
+          ev.era = nextName;
+          ev.eraOrder = nextOrder;
+        }
+      });
+      if (state.collapsedEras[oldEra] !== undefined) {
+        state.collapsedEras[nextName] = state.collapsedEras[oldEra];
+        delete state.collapsedEras[oldEra];
+      }
+      saveState(); closeModal(); render();
+    }
+
+    function openCompareModal(era, time, order, stackMode = false) {
+      const list = filterByFolder(state.events).filter(ev => (ev.era || '未分組紀元') === era && (ev.time || '未標記時間') === time && (ev.order || 0) === order);
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title">
+              <span>視窗對照 · ${esc(era)}（${esc(time)}）</span>
+              <div style="display:flex;gap:4px;">
+                <button class="sm" onclick="openCompareModal('${esc(era)}','${esc(time)}',${order},${!stackMode})">${stackMode ? '雙欄並排' : '上下堆疊'}</button>
+                <button class="sm" onclick="closeModal()">關閉</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:${stackMode ? '1fr' : 'repeat(2, minmax(0, 1fr))'};gap:8px;">
+              ${list.map(renderTimelineEventCard).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openTrackModal() {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>時間線軌道管理</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="newTrackName" placeholder="新軌道名稱..." />
+              <input id="newTrackColor" type="color" value="#7990CA" style="width:48px;padding:2px;" />
+              <button class="primary" onclick="addTrack()">新增</button>
+            </div>
+            ${state.tracks.map((t, idx) => `
+              <div class="row-between" style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input type="color" value="${esc(t.color)}" onchange="state.tracks[${idx}].color=this.value;saveState();render()" style="width:32px;height:26px;padding:0;border:none;" />
+                  <strong>${esc(t.name)}</strong>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="sm" onclick="renameTrack(${idx})">改名</button>
+                  ${state.tracks.length > 1 ? `<button class="danger sm" onclick="deleteTrack(${idx})">刪除</button>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function addTrack() {
+      const name = document.getElementById('newTrackName')?.value.trim();
+      const color = document.getElementById('newTrackColor')?.value || '#7990CA';
+      if (!name || state.tracks.some(t => t.name === name)) return;
+      state.tracks.push({ name, color });
+      saveState(); openTrackModal(); render();
+    }
+    function renameTrack(idx) {
+      const oldName = state.tracks[idx].name;
+      const next = prompt('修改軌道名稱：', oldName)?.trim();
+      if (!next || next === oldName) return;
+      state.tracks[idx].name = next;
+      state.events.forEach(ev => { if (ev.track === oldName) ev.track = next; });
+      if (state.leftTrack === oldName) state.leftTrack = next;
+      if (state.rightTrack === oldName) state.rightTrack = next;
+      saveState(); openTrackModal(); render();
+    }
+    function deleteTrack(idx) {
+      const target = state.tracks[idx].name;
+      if (!confirm(`確定要刪除軌道「${target}」嗎？`)) return;
+      state.tracks.splice(idx, 1);
+      const fallback = state.tracks[0].name;
+      state.events.forEach(ev => { if (ev.track === target) ev.track = fallback; });
+      saveState(); openTrackModal(); render();
+    }
+
+    function openEventModal(presetEra = '', presetTime = '', presetOrder = 0, presetTrack = '', editId = '') {
+      const editing = editId ? state.events.find(e => e.id === editId) : null;
+      const ev = editing || {
+        era: presetEra || '',
+        eraOrder: 1,
+        time: presetTime || '',
+        order: presetOrder || (state.events.length + 1),
+        track: presetTrack || state.tracks[0].name,
+        title: '',
+        desc: '',
+        entryIds: [],
+        chapterIds: []
+      };
+      const allChaps = state.books.flatMap(b => b.volumes.flatMap(v => v.chapters.map(c => ({ id: c.id, label: `${b.title} · ${c.title}` }))));
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>${editing ? '編輯時間流事件' : '新增時間流事件'}</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <select id="evTrack">${state.tracks.map(t => `<option value="${esc(t.name)}" ${ev.track===t.name?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+              <input id="evEra" placeholder="紀元 / 年代（例如：新曆 142 年）" value="${esc(ev.era)}" />
+              <div style="display:flex;gap:6px;">
+                <input id="evTime" placeholder="時間點標記（例如：秋・晦朔之夜）" value="${esc(ev.time)}" style="flex:2;" />
+                <input id="evOrder" type="number" placeholder="排序權重" value="${ev.order}" style="flex:1;" />
+              </div>
+              <input id="evTitle" placeholder="事件標題（必填）" value="${esc(ev.title)}" />
+              <textarea id="evDesc" rows="3" placeholder="事件詳述...">${esc(ev.desc)}</textarea>
+              <div>
+                <div class="muted" style="margin-bottom:4px;">關聯登場設定詞條：</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:90px;overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:6px;">
+                  ${state.entries.map(ent => `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" class="evEntryChk" value="${ent.id}" ${(ev.entryIds||[]).includes(ent.id)?'checked':''} style="width:auto;" />${esc(ent.name)}</label>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="muted" style="margin-bottom:4px;">關聯對應作品章節：</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:90px;overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:6px;">
+                  ${allChaps.map(ch => `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" class="evChapChk" value="${ch.id}" ${(ev.chapterIds||[]).includes(ch.id)?'checked':''} style="width:auto;" />${esc(ch.label)}</label>`).join('')}
+                </div>
+              </div>
+              <button class="primary" onclick="saveEvent('${editId}')">儲存事件</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function saveEvent(editId) {
+      const title = document.getElementById('evTitle')?.value.trim();
+      if (!title) return;
+      const entryIds = Array.from(document.querySelectorAll('.evEntryChk:checked')).map(c => c.value);
+      const chapterIds = Array.from(document.querySelectorAll('.evChapChk:checked')).map(c => c.value);
+      const payload = {
+        track: document.getElementById('evTrack').value,
+        era: document.getElementById('evEra').value.trim() || '未分組紀元',
+        time: document.getElementById('evTime').value.trim() || '未標記時間',
+        order: Number(document.getElementById('evOrder').value) || 1,
+        title,
+        desc: document.getElementById('evDesc').value.trim(),
+        entryIds,
+        chapterIds
+      };
+      if (editId) {
+        const target = state.events.find(e => e.id === editId);
+        if (target) Object.assign(target, payload);
+      } else {
+        state.events.push({
+          id: uid('ev'),
+          folder: state.selectedFolder === '全部作品資料夾' ? state.folders[0] : state.selectedFolder,
+          eraOrder: 1,
+          ...payload
+        });
+      }
+      closeModal(); saveState(); render();
+    }
+    function deleteEvent(id) {
+      if (!confirm('確定要刪除此時間流事件嗎？')) return;
+      state.events = state.events.filter(e => e.id !== id);
+      saveState(); render();
+    }
+
+    /* ================= LIBRARY (作品櫃) ================= */
+    function findChapterById(chapId) {
+      for (const b of state.books) {
+        for (const v of b.volumes) {
+          const c = v.chapters.find(x => x.id === chapId);
+          if (c) return { book: b, vol: v, chap: c };
+        }
+      }
+      return null;
+    }
+
+    function jumpToChapter(bookId, volId, chapId, mode = 'read') {
+      closeModal();
+      state.activeTab = 'library';
+      state.openBookId = bookId;
+      state.openVolId = volId;
+      state.openChapId = chapId;
+      state.chapterMode = mode;
+      state.lastEdited = { bookId, volumeId: volId, chapterId: chapId };
+      saveState(); render();
+    }
+
+    function renderLibrary() {
+      if (state.openChapId) return renderChapterView();
+      if (state.openBookId) return renderBookToc();
+      const books = filterByFolder(state.books);
+      return `
+        <div class="row-between" style="margin-bottom:10px;">
+          <strong>作品列表（${books.length} 部）</strong>
+          <button class="primary" onclick="openBookModal()">＋ 新增作品</button>
+        </div>
+        ${books.length ? books.map(b => {
+          const allChaps = b.volumes.flatMap(v => v.chapters);
+          const words = allChaps.reduce((s, c) => s + c.content.replace(/\s+/g, '').length, 0);
+          return `
+            <div class="card">
+              <div class="row-between">
+                <div onclick="state.openBookId='${b.id}';state.chapStatusFilter='全部';render()" style="cursor:pointer;">
+                  <strong>《${esc(b.title)}》</strong> <span class="badge">${esc(b.folder)}</span>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="sm" onclick="openBookModal('${b.id}')">編輯書訊</button>
+                  <button class="danger sm" onclick="deleteBook('${b.id}')">刪除</button>
+                </div>
+              </div>
+              ${b.description ? `<div style="margin-top:6px;color:var(--ink-main);">${esc(b.description)}</div>` : ''}
+              <div class="muted" style="margin-top:6px;">共 ${b.volumes.length} 卷 · ${allChaps.length} 章 · 累計 ${words.toLocaleString()} 字</div>
+              <div style="margin-top:8px;"><button onclick="state.openBookId='${b.id}';state.chapStatusFilter='全部';render()">開啟目錄</button></div>
+            </div>`;
+        }).join('') : '<div class="card muted">目前資料夾尚無作品，點擊右上角「＋ 新增作品」開始創作。</div>'}`;
+    }
+
+    function renderBookToc() {
+      const book = state.books.find(b => b.id === state.openBookId);
+      if (!book) { state.openBookId = null; return renderLibrary(); }
+      const allChaps = book.volumes.flatMap(v => v.chapters);
+      const totalWords = allChaps.reduce((s, c) => s + c.content.replace(/\s+/g, '').length, 0);
+      const doneChaps = allChaps.filter(c => c.status === '已完成').length;
+      const statuses = ['全部', '構思中', '草稿', '修訂中', '已完成'];
+
+      return `
+        <div class="row-between" style="margin-bottom:10px;">
+          <button onclick="state.openBookId=null;render()">← 作品列表</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button onclick="openExportBookModal('${book.id}')">匯出全書</button>
+            <button onclick="openBookModal('${book.id}')">編輯書訊</button>
+            <button class="primary" onclick="openVolumeModal('${book.id}')">＋ 新增分卷</button>
+            <button class="danger" onclick="deleteBook('${book.id}')">刪除作品</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <strong style="font-size:17px;color:var(--ink-dark);">《${esc(book.title)}》</strong>
+            <span class="badge">${esc(book.folder)}</span>
+          </div>
+          ${book.description ? `<div style="margin-top:6px;">${esc(book.description)}</div>` : ''}
+          <div class="muted" style="margin-top:8px;">已完成 ${doneChaps}/${allChaps.length} 章 · 全書累計 ${totalWords.toLocaleString()} 字</div>
+        </div>
+
+        <div class="pill-row">
+          ${statuses.map(st => `<button class="pill ${state.chapStatusFilter===st?'active':''}" onclick="state.chapStatusFilter='${st}';render()">${st}</button>`).join('')}
+        </div>
+
+        ${book.volumes.map(v => {
+          const vWords = v.chapters.reduce((s, c) => s + c.content.replace(/\s+/g, '').length, 0);
+          const filteredChaps = v.chapters.filter(c => state.chapStatusFilter === '全部' || c.status === state.chapStatusFilter);
+          return `
+            <div class="vol-card">
+              <div class="row-between">
+                <div onclick="toggleVolumeCollapse('${book.id}','${v.id}')" style="cursor:pointer;display:flex;align-items:center;gap:6px;">
+                  <strong style="font-size:16px;color:var(--ink-dark);">${v.collapsed ? '▸' : '▾'} ${esc(v.title)}</strong>
+                </div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button class="sm" onclick="toggleVolumeCollapse('${book.id}','${v.id}')">${v.collapsed ? '展開' : '收合'}</button>
+                  <button class="sm" onclick="openExportVolumeModal('${book.id}','${v.id}')">匯出本卷</button>
+                  <button class="sm" onclick="openVolumeModal('${book.id}','${v.id}')">編輯</button>
+                  <button class="accent sm" onclick="addChapter('${book.id}','${v.id}')">＋ 章節</button>
+                </div>
+              </div>
+              <div class="muted" style="margin-top:4px;">本卷累計 ${vWords.toLocaleString()} 字 · 共 ${v.chapters.length} 章</div>
+              ${v.summary ? `<div class="vol-summary-box">${esc(v.summary)}</div>` : ''}
+              ${v.collapsed ? '' : `
+                <div>
+                  ${filteredChaps.length ? filteredChaps.map(c => {
+                    const realIdx = v.chapters.findIndex(x => x.id === c.id);
+                    const w = c.content.replace(/\s+/g, '').length;
+                    const target = c.targetWords || 2000;
+                    const pct = Math.min(100, Math.round((w / target) * 100));
+                    return `
+                      <div class="chap-row" onclick="jumpToChapter('${book.id}','${v.id}','${c.id}','read')" style="cursor:pointer;">
+                        <div class="row-between">
+                          <div>
+                            <strong>${esc(c.title)}</strong> <span class="badge amber">${esc(c.status)}</span>
+                          </div>
+                          <div style="display:flex;gap:4px;" onclick="event.stopPropagation()">
+                            <button class="sm" onclick="moveChapter('${book.id}','${v.id}',${realIdx},-1)">↑</button>
+                            <button class="sm" onclick="moveChapter('${book.id}','${v.id}',${realIdx},1)">↓</button>
+                            <button class="primary sm" onclick="jumpToChapter('${book.id}','${v.id}','${c.id}','write')">寫作</button>
+                            <button class="danger sm" onclick="deleteChapter('${book.id}','${v.id}','${c.id}')">刪</button>
+                          </div>
+                        </div>
+                        <div class="row-between muted" style="margin-top:6px;">
+                          <span>${w.toLocaleString()} 字 / 目標 ${target.toLocaleString()} 字（${pct}%）</span>
+                          <span>${esc(c.updatedAt || '')}</span>
+                        </div>
+                        <div class="progress-bar" style="margin:6px 0 0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                      </div>`;
+                  }).join('') : '<div class="muted" style="padding-top:8px;">此篩選條件下尚無章節</div>'}
+                </div>`}
+            </div>`;
+        }).join('')}`;
+    }
+
+    function toggleVolumeCollapse(bookId, volId) {
+      const v = state.books.find(b => b.id === bookId)?.volumes.find(x => x.id === volId);
+      if (!v) return;
+      v.collapsed = !v.collapsed;
+      saveState(); render();
+    }
+
+    function renderChapterView() {
+      const book = state.books.find(b => b.id === state.openBookId);
+      const vol = book?.volumes.find(v => v.id === state.openVolId);
+      const chap = vol?.chapters.find(c => c.id === state.openChapId);
+      if (!chap) { state.openChapId = null; return renderBookToc(); }
+      const isWrite = state.chapterMode === 'write';
+      const words = chap.content.replace(/\s+/g, '').length;
+      const target = chap.targetWords || 2000;
+      const pct = Math.min(100, Math.round((words / target) * 100));
+
+      const flatChaps = book.volumes.flatMap(v => v.chapters.map(c => ({ volId: v.id, chap: c })));
+      const curFlatIdx = flatChaps.findIndex(x => x.chap.id === chap.id);
+      const prevItem = curFlatIdx > 0 ? flatChaps[curFlatIdx - 1] : null;
+      const nextItem = curFlatIdx < flatChaps.length - 1 ? flatChaps[curFlatIdx + 1] : null;
+
+      return `
+        <div class="row-between" style="margin-bottom:10px;">
+          <button onclick="state.openChapId=null;render()">← 返回目錄</button>
+          <div style="display:flex;gap:6px;">
+            ${isWrite ? `<button class="sm" onclick="createSnapshot('${book.id}','${vol.id}','${chap.id}')">建立快照</button>` : ''}
+            ${isWrite ? `<button class="sm" onclick="openSnapshotModal('${book.id}','${vol.id}','${chap.id}')">歷史快照 (${(chap.snapshots||[]).length})</button>` : ''}
+            <button class="${!isWrite?'primary':''}" onclick="state.chapterMode='read';render()">閱讀模式</button>
+            <button class="${isWrite?'primary':''}" onclick="state.chapterMode='write';render()">寫作模式</button>
+          </div>
+        </div>
+        ${isWrite ? `
+          <div class="card">
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <input value="${esc(chap.title)}" oninput="updateChapter('${book.id}','${vol.id}','${chap.id}','title',this.value)" style="flex:2;" />
+              <select style="flex:1;" onchange="updateChapter('${book.id}','${vol.id}','${chap.id}','status',this.value)">
+                ${['構思中','草稿','修訂中','已完成'].map(st => `<option value="${st}" ${chap.status===st?'selected':''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <div class="row-between muted" style="margin-bottom:4px;">
+              <span>目前字數：<strong id="liveWordCount">${words}</strong> / ${target} 字（${pct}%）</span>
+              <button class="sm" onclick="setChapterTarget('${book.id}','${vol.id}','${chap.id}')">設定目標字數</button>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="liveWordBar" style="width:${pct}%"></div></div>
+            <textarea rows="2" placeholder="本章細綱備忘（僅在寫作模式顯示）..." oninput="updateChapter('${book.id}','${vol.id}','${chap.id}','outline',this.value)" style="margin:8px 0;background:var(--bg-main);">${esc(chap.outline||'')}</textarea>
+            <div class="write-toolbar">
+              <button onclick="openWikiInsertModal('${book.id}','${vol.id}','${chap.id}')">[[ 詞條</button>
+              <button onclick="insertEditorText('${book.id}','${vol.id}','${chap.id}','「','」')">「」</button>
+              <button onclick="insertEditorText('${book.id}','${vol.id}','${chap.id}','『','』')">『』</button>
+              <button onclick="insertEditorText('${book.id}','${vol.id}','${chap.id}','——','')">——</button>
+              <button onclick="insertEditorText('${book.id}','${vol.id}','${chap.id}','……','')">……</button>
+              <button onclick="formatEditorIndent('${book.id}','${vol.id}','${chap.id}')">首行縮排</button>
+            </div>
+            <textarea id="chapEditor" rows="13" oninput="onEditorInput('${book.id}','${vol.id}','${chap.id}',this.value)" style="line-height:1.85;font-size:15px;">${esc(chap.content)}</textarea>
+          </div>` : `
+          <div class="card read-paper">
+            <div class="muted" style="margin-bottom:4px;">${esc(vol.title)} · ${words} 字</div>
+            <h3 style="margin:0 0 14px;color:var(--ink-dark);">${esc(chap.title)}</h3>
+            <div style="white-space:pre-wrap;">${renderRichText(chap.content)}</div>
+            <div class="row-between" style="margin-top:20px;padding-top:12px;border-top:1px solid var(--border);">
+              ${prevItem ? `<button onclick="jumpToChapter('${book.id}','${prevItem.volId}','${prevItem.chap.id}','read')">← 上一章</button>` : '<span></span>'}
+              ${nextItem ? `<button onclick="jumpToChapter('${book.id}','${nextItem.volId}','${nextItem.chap.id}','read')">下一章 →</button>` : '<span></span>'}
+            </div>
+          </div>`}`;
+    }
+
+    function onEditorInput(bId, vId, cId, val) {
+      if (val.endsWith('[[')) {
+        openWikiInsertModal(bId, vId, cId, true);
+      }
+      updateChapter(bId, vId, cId, 'content', val);
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      const w = val.replace(/\s+/g, '').length;
+      const target = chap?.targetWords || 2000;
+      const pct = Math.min(100, Math.round((w / target) * 100));
+      const lbl = document.getElementById('liveWordCount');
+      const bar = document.getElementById('liveWordBar');
+      if (lbl) lbl.textContent = w;
+      if (bar) bar.style.width = pct + '%';
+    }
+
+    function updateChapter(bId, vId, cId, key, val) {
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      if (!chap) return;
+      chap[key] = val;
+      chap.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, 16);
+      saveState();
+    }
+
+    function setChapterTarget(bId, vId, cId) {
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      if (!chap) return;
+      const next = Number(prompt('請輸入本章目標字數：', chap.targetWords || 2000));
+      if (next > 0) { chap.targetWords = next; saveState(); render(); }
+    }
+
+    function insertEditorText(bId, vId, cId, left, right) {
+      const ta = document.getElementById('chapEditor');
+      if (!ta) return;
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      const sel = ta.value.slice(start, end);
+      ta.value = ta.value.slice(0, start) + left + sel + right + ta.value.slice(end);
+      updateChapter(bId, vId, cId, 'content', ta.value);
+      ta.focus();
+      const pos = start + left.length + sel.length;
+      ta.setSelectionRange(pos, pos);
+    }
+
+    function formatEditorIndent(bId, vId, cId) {
+      const ta = document.getElementById('chapEditor');
+      if (!ta) return;
+      ta.value = ta.value.split('\n').map(line => {
+        const trimmed = line.replace(/^[\s\u3000]+/, '');
+        return trimmed ? '　　' + trimmed : '';
+      }).join('\n');
+      updateChapter(bId, vId, cId, 'content', ta.value);
+    }
+
+    function openWikiInsertModal(bId, vId, cId, stripDoubleBracket = false) {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>插入設定詞條連結</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${state.entries.map(e => `<button class="sm" onclick="confirmWikiInsert('${bId}','${vId}','${cId}','${esc(e.name)}',${stripDoubleBracket})">[${esc(e.category)}] ${esc(e.name)}</button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+    function confirmWikiInsert(bId, vId, cId, name, stripDoubleBracket) {
+      closeModal();
+      const ta = document.getElementById('chapEditor');
+      if (!ta) return;
+      if (stripDoubleBracket && ta.value.endsWith('[[')) {
+        ta.value = ta.value.slice(0, -2) + `[[${name}]]`;
+      } else {
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + `[[${name}]]` + ta.value.slice(end);
+      }
+      updateChapter(bId, vId, cId, 'content', ta.value);
+      ta.focus();
+    }
+
+    function createSnapshot(bId, vId, cId) {
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      if (!chap) return;
+      chap.snapshots = chap.snapshots || [];
+      chap.snapshots.unshift({
+        id: uid('snap'),
+        time: new Date().toLocaleString('zh-TW', { hour12: false }),
+        words: chap.content.replace(/\s+/g, '').length,
+        content: chap.content,
+        outline: chap.outline || ''
+      });
+      saveState(); render(); alert('已建立目前章節快照備份。');
+    }
+    function openSnapshotModal(bId, vId, cId) {
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      const snaps = chap?.snapshots || [];
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>歷史快照（${snaps.length} 筆）</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            ${snaps.length ? snaps.map((s, idx) => `
+              <div class="row-between" style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
+                <div><strong>${esc(s.time)}</strong><div class="muted">${s.words} 字</div></div>
+                <button class="primary sm" onclick="restoreSnapshot('${bId}','${vId}','${cId}',${idx})">還原此版本</button>
+              </div>`).join('') : '<div class="muted">尚無歷史快照，點擊寫作頁「建立快照」即可保存版本。</div>'}
+          </div>
+        </div>`;
+    }
+    function restoreSnapshot(bId, vId, cId, idx) {
+      const chap = state.books.find(b => b.id === bId)?.volumes.find(v => v.id === vId)?.chapters.find(c => c.id === cId);
+      const target = chap?.snapshots?.[idx];
+      if (!target || !confirm('還原前會先為目前版本自動建立一份備份快照，確定要還原嗎？')) return;
+      chap.snapshots.unshift({
+        id: uid('snap'),
+        time: new Date().toLocaleString('zh-TW', { hour12: false }) + '（還原前自動備份）',
+        words: chap.content.replace(/\s+/g, '').length,
+        content: chap.content,
+        outline: chap.outline || ''
+      });
+      chap.content = target.content;
+      chap.outline = target.outline;
+      saveState(); closeModal(); render();
+    }
+
+    function openBookModal(bookId = '') {
+      const b = bookId ? state.books.find(x => x.id === bookId) : null;
+      const defaultFolder = b ? b.folder : (state.selectedFolder === '全部作品資料夾' ? state.folders[0] : state.selectedFolder);
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>${b ? '編輯書訊' : '新增作品'}</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <input id="bkTitle" placeholder="書名（必填）" value="${esc(b?.title || '')}" />
+              <select id="bkFolder">${state.folders.map(f => `<option value="${esc(f)}" ${defaultFolder===f?'selected':''}>${esc(f)}</option>`).join('')}</select>
+              <textarea id="bkDesc" rows="3" placeholder="作品簡介（選填）">${esc(b?.description || '')}</textarea>
+              <input id="bkTarget" type="number" placeholder="完本目標字數" value="${b?.targetWords || 100000}" />
+              <button class="primary" onclick="saveBook('${bookId}')">儲存作品資訊</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function saveBook(bookId) {
+      const title = document.getElementById('bkTitle')?.value.trim();
+      if (!title) return;
+      const folder = document.getElementById('bkFolder').value;
+      const description = document.getElementById('bkDesc').value.trim();
+      const targetWords = Number(document.getElementById('bkTarget').value) || 100000;
+      if (bookId) {
+        const b = state.books.find(x => x.id === bookId);
+        if (b) Object.assign(b, { title, folder, description, targetWords });
+      } else {
+        state.books.unshift({
+          id: uid('bk'), folder, title, description, targetWords,
+          volumes: [{ id: uid('vol'), title: '第一卷', summary: '', collapsed: false, chapters: [{ id: uid('ch'), title: '第一章', status: '草稿', targetWords: 2000, outline: '', content: '', updatedAt: '剛剛', snapshots: [] }] }]
+        });
+      }
+      closeModal(); saveState(); render();
+    }
+    function deleteBook(bookId) {
+      const b = state.books.find(x => x.id === bookId);
+      if (!b || !confirm(`確定要刪除《${b.title}》及其所有分卷與章節嗎？此操作無法復原。`)) return;
+      state.books = state.books.filter(x => x.id !== bookId);
+      if (state.openBookId === bookId) state.openBookId = null;
+      saveState(); render();
+    }
+
+    function openVolumeModal(bookId, volId = '') {
+      const v = volId ? state.books.find(b => b.id === bookId)?.volumes.find(x => x.id === volId) : null;
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>${v ? '編輯分卷' : '新增分卷'}</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <input id="volTitleInp" placeholder="分卷名稱（必填）" value="${esc(v?.title || '')}" />
+              <textarea id="volSumInp" rows="3" placeholder="分卷摘要（選填）">${esc(v?.summary || '')}</textarea>
+              <button class="primary" onclick="saveVolume('${bookId}','${volId}')">儲存分卷</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function saveVolume(bookId, volId) {
+      const title = document.getElementById('volTitleInp')?.value.trim();
+      if (!title) return;
+      const summary = document.getElementById('volSumInp').value.trim();
+      const b = state.books.find(x => x.id === bookId);
+      if (!b) return;
+      if (volId) {
+        const v = b.volumes.find(x => x.id === volId);
+        if (v) { v.title = title; v.summary = summary; }
+      } else {
+        b.volumes.push({ id: uid('vol'), title, summary, collapsed: false, chapters: [] });
+      }
+      closeModal(); saveState(); render();
+    }
+
+    function addChapter(bookId, volId) {
+      const title = prompt('請輸入新章節標題：')?.trim();
+      if (!title) return;
+      const v = state.books.find(b => b.id === bookId)?.volumes.find(x => x.id === volId);
+      if (!v) return;
+      v.collapsed = false;
+      v.chapters.push({ id: uid('ch'), title, status: '構思中', targetWords: 2000, outline: '', content: '', updatedAt: new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, 16), snapshots: [] });
+      saveState(); render();
+    }
+    function moveChapter(bookId, volId, idx, dir) {
+      const arr = state.books.find(b => b.id === bookId)?.volumes.find(v => v.id === volId)?.chapters;
+      if (!arr || idx + dir < 0 || idx + dir >= arr.length) return;
+      [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]];
+      saveState(); render();
+    }
+    function deleteChapter(bookId, volId, chapId) {
+      if (!confirm('確定要刪除此章節嗎？')) return;
+      const v = state.books.find(b => b.id === bookId)?.volumes.find(x => x.id === volId);
+      if (!v) return;
+      v.chapters = v.chapters.filter(c => c.id !== chapId);
+      saveState(); render();
+    }
+
+    function openExportBookModal(bookId) {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>匯出全書</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;gap:8px;">
+              <button class="primary" onclick="exportBook('${bookId}','txt');closeModal()">匯出 .txt 純文字</button>
+              <button onclick="exportBook('${bookId}','md');closeModal()">匯出 .md Markdown</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function openExportVolumeModal(bookId, volId) {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-box">
+            <div class="section-title"><span>匯出本卷</span><button class="sm" onclick="closeModal()">關閉</button></div>
+            <div style="display:flex;gap:8px;">
+              <button class="primary" onclick="exportVolume('${bookId}','${volId}','txt');closeModal()">匯出 .txt 純文字</button>
+              <button onclick="exportVolume('${bookId}','${volId}','md');closeModal()">匯出 .md Markdown</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function exportBook(bookId, ext) {
+      const b = state.books.find(x => x.id === bookId);
+      if (!b) return;
+      let out = ext === 'md' ? `# ${b.title}\n\n${b.description ? '> ' + b.description + '\n\n' : ''}` : `《${b.title}》\n${b.description ? b.description + '\n' : ''}\n`;
+      b.volumes.forEach(v => {
+        out += ext === 'md' ? `## ${v.title}\n${v.summary ? v.summary + '\n' : ''}\n` : `=== ${v.title} ===\n${v.summary ? v.summary + '\n' : ''}\n`;
+        v.chapters.forEach(c => {
+          out += ext === 'md' ? `### ${c.title}\n\n${c.content}\n\n` : `${c.title}\n\n${c.content}\n\n`;
+        });
+      });
+      downloadFile(`${b.title}.${ext}`, out, 'text/plain;charset=utf-8');
+    }
+    function exportVolume(bookId, volId, ext) {
+      const b = state.books.find(x => x.id === bookId);
+      const v = b?.volumes.find(x => x.id === volId);
+      if (!b || !v) return;
+      let out = ext === 'md' ? `# ${b.title} — ${v.title}\n${v.summary ? '> ' + v.summary + '\n' : ''}\n` : `《${b.title}》 ${v.title}\n${v.summary ? v.summary + '\n' : ''}\n`;
+      v.chapters.forEach(c => {
+        out += ext === 'md' ? `## ${c.title}\n\n${c.content}\n\n` : `${c.title}\n\n${c.content}\n\n`;
+      });
+      downloadFile(`${b.title}_${v.title}.${ext}`, out, 'text/plain;charset=utf-8');
+    }
+
+    /* ================= BACKUP (資料備份) ================= */
+    function renderBackup() {
+      const allChaps = state.books.flatMap(b => b.volumes.flatMap(v => v.chapters));
+      const totalWords = allChaps.reduce((s, c) => s + c.content.replace(/\s+/g, '').length, 0);
+      return `
+        <div class="card">
+          <div class="section-title">本機資料庫統計與備份</div>
+          <div class="muted" style="margin-bottom:10px;">
+            資料夾：${state.folders.length} 個 · 作品：${state.books.length} 部 · 章節：${allChaps.length} 章（累計 ${totalWords.toLocaleString()} 字）<br/>
+            設定詞條：${state.entries.length} 筆 · 時間流事件：${state.events.length} 筆 · 靈感便籤：${state.ideas.length} 則
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="primary" onclick="exportJsonBackup()">匯出完整 JSON 備份</button>
+            <label style="display:inline-block;padding:6px 12px;border:1px solid var(--border);border-radius:7px;cursor:pointer;background:var(--bg-card);">
+              匯入 JSON 還原 <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
+            </label>
+            <button class="danger" onclick="resetDemoData()">重置範例資料</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">PWA 離線安裝說明</div>
+          <div style="font-size:13px;color:var(--ink-main);">
+            <p style="margin:0 0 6px;"><strong>1. 部署或開啟方式：</strong>將解壓縮後的完整資料夾上傳至任意 HTTPS 靜態網站（如 GitHub Pages、Vercel、Netlify）或以本機 HTTP 伺服器開啟。</p>
+            <p style="margin:0 0 6px;"><strong>2. 手機加入主畫面：</strong>iOS Safari 點擊「分享 → 加入主畫面」；Android Chrome 點擊右上角選單「安裝應用程式」，即可全螢幕離線使用。</p>
+            <p style="margin:0;"><strong>3. 跨裝置同步建議：</strong>所有創作資料均自動儲存於瀏覽器本機空間，更換裝置時透過上方「匯出完整 JSON 備份」與「匯入 JSON 還原」即可無縫轉移。</p>
+          </div>
+        </div>`;
+    }
+    function exportJsonBackup() {
+      downloadFile(`DreamCatcher_Backup_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(state, null, 2), 'application/json');
+    }
+    function importJsonBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...structuredClone(defaultState), ...parsed };
+          saveState(); render(); alert('JSON 備份還原成功！');
+        } catch (e) { alert('JSON 格式錯誤，無法還原。'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetDemoData() {
+      if (!confirm('確定要清除目前本機修改並恢復內建範例資料嗎？')) return;
+      state = structuredClone(defaultState);
+      saveState(); render();
+    }
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
